@@ -16,6 +16,8 @@ const addProblem = (id, reason) => problems.push({ id, reason });
 const addPending = (id, reason) => pending.push({ id, reason });
 const unique = arr => new Set(arr).size === arr.length;
 const editionIndex = new Map();
+const isbnIndex = new Map();
+const normalizeIsbn = isbn => String(isbn ?? "").replace(/[^0-9Xx]/g, "").toUpperCase();
 const summary = {
   areas: catalog.length, temas: topics.length, obras: books.length,
   temas_sem_livro_indicado: 0, temas_com_revisao_pendente: 0,
@@ -41,14 +43,26 @@ for (const book of books) {
   }
   const ids = book.editions.map(edition => edition.id);
   if (!unique(ids)) addProblem(book.id, "IDs de edição duplicados na mesma obra");
+  const seenBookIsbns = new Set();
   for (const edition of book.editions) {
     summary.edicoes++;
     if (!edition.id) addProblem(book.id, "Edição sem ID");
     const linked = editionIndex.get(edition.id) ?? [];
     linked.push(book.id);
     editionIndex.set(edition.id, linked);
+    const editionIsbns = [...new Set([edition.isbn, ...(edition.isbns ?? [])].filter(Boolean).map(normalizeIsbn))];
+    for (const isbn of editionIsbns) {
+      if (seenBookIsbns.has(isbn)) addProblem(book.id, "ISBN duplicado na mesma obra: " + isbn);
+      seenBookIsbns.add(isbn);
+      const owners = isbnIndex.get(isbn) ?? new Set();
+      owners.add(book.id);
+      isbnIndex.set(isbn, owners);
+    }
     if (edition.source && !isUrl(edition.source)) addProblem(book.id, "URL de edição malformada: " + edition.id);
   }
+}
+for (const [isbn, owners] of isbnIndex) {
+  if (owners.size > 1) addProblem(isbn, "ISBN duplicado em obras distintas: " + [...owners].join(", "));
 }
 
 const normalizedTitle = new Map();

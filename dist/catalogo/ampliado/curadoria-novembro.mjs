@@ -36,16 +36,56 @@ function addExpansionBooks(books) {
   }))];
 }
 
-const thirdBookId = id => id === "tartuce-neves-manual-consumidor-2026" ? "tartuce-neves-consumidor" : id;
+const canonicalBooks = {
+  "tartuce-neves-manual-consumidor-2026": "tartuce-neves-consumidor",
+  "masson-parte-geral-21ed-2026": "masson-parte-geral",
+  "aury-lopes-processo-penal-23ed-2026": "lopes-jr-processo-penal",
+};
+export const canonicalBookId = id => canonicalBooks[id] ?? id;
+
+const normalizeIsbn = isbn => String(isbn ?? "").replace(/[^0-9Xx]/g, "").toUpperCase();
+const editionIsbns = edition => [...new Set([edition.isbn, ...(edition.isbns ?? [])].filter(Boolean).map(normalizeIsbn))];
+
+function mergeBookInto(existing, incoming) {
+  const editions = existing.editions.map(edition => {
+    const existingKeys = new Set(editionIsbns(edition));
+    const match = incoming.editions.find(item => item.id === edition.id || editionIsbns(item).some(isbn => existingKeys.has(isbn)));
+    return match ? { ...match, ...edition, publisher: edition.publisher ?? match.publisher } : edition;
+  });
+  for (const candidate of incoming.editions) {
+    const candidateKeys = new Set(editionIsbns(candidate));
+    const alreadyPresent = editions.some(edition => edition.id === candidate.id || editionIsbns(edition).some(isbn => candidateKeys.has(isbn)));
+    if (!alreadyPresent) editions.push(candidate);
+  }
+  const aliases = unique([...(existing.aliases ?? []), incoming.title, incoming.author].filter(Boolean));
+  return { ...existing, aliases, editions };
+}
 
 export function addNovemberBooks(books) {
   const entries = new Map(addExpansionBooks(books).map(book => [book.id, book]));
-  for (const item of [...ciclo1.obras_novas, ...marco1.obras_novas]) {
-    if (entries.has(item.id)) throw new Error("Obra duplicada na consolidação: " + item.id);
+  const hasIsbnConflict = (bookId, item) => {
+    const incomingIsbns = new Set(item.editions.flatMap(editionIsbns));
+    return [...entries.values()].some(book => book.id !== bookId
+      && book.editions.some(edition => editionIsbns(edition).some(isbn => incomingIsbns.has(isbn))));
+  };
+  for (const item of ciclo1.obras_novas) {
+    const id = canonicalBookId(item.id);
+    if (entries.has(id)) {
+      if (id === item.id) throw new Error("Obra duplicada na consolidação: " + item.id);
+      entries.set(id, mergeBookInto(entries.get(id), item));
+      continue;
+    }
+    if (hasIsbnConflict(id, item)) throw new Error("ISBN duplicado no Ciclo 1: " + item.id);
+    entries.set(id, item);
+  }
+  for (const item of marco1.obras_novas) {
+    if (entries.has(item.id) || hasIsbnConflict(item.id, item)) {
+      throw new Error("Obra ou ISBN duplicado no Marco 1: " + item.id);
+    }
     entries.set(item.id, item);
   }
   for (const item of ciclo2.obras_novas) {
-    if (entries.has(item.id) || [...entries.values()].some(book => book.editions.some(ed => ed.isbn === item.editions[0].isbn))) {
+    if (entries.has(item.id) || hasIsbnConflict(item.id, item)) {
       throw new Error("Obra ou ISBN duplicado no Ciclo 2: " + item.id);
     }
     entries.set(item.id, item);
@@ -56,7 +96,7 @@ export function addNovemberBooks(books) {
   }
   for (const item of third.obras) {
     if (item.status_editorial !== "obra_e_edicao_verificadas") continue;
-    const id = thirdBookId(item.id_sugerido);
+    const id = canonicalBookId(item.id_sugerido);
     const existing = entries.get(id);
     const edition = {
       id: item.isbn, isbn: item.isbn, name: item.edicao, year: item.ano,
@@ -81,7 +121,7 @@ export function addNovemberBooks(books) {
 
 const thirdIndications = third.indicacoes.filter(item => item.status === "confirmado_para_integracao")
   .map(item => ({
-    ...item, obra_id: thirdBookId(item.obra_id_sugerido), edicao_id: item.isbn_edicao, isbn: item.isbn_edicao,
+    ...item, obra_id: canonicalBookId(item.obra_id_sugerido), edicao_id: item.isbn_edicao, isbn: item.isbn_edicao,
     localizacao: { ...item.localizacao, pagina: item.localizacao.pagina_inicial },
   }));
 
@@ -130,7 +170,7 @@ export function addNovemberTopics(topics, books) {
   }
   for (const item of [...expansion.indicacoes_de_livro, ...thirdIndications, ...consolidation.indicacoes, ...checked.indicacoes_bibliograficas, ...ciclo1.indicacoes_novas, ...ciclo2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]) {
     const topic = entries.get(novemberTopicId(item.tema_id));
-    const book = bookIndex.get(item.obra_id);
+    const book = bookIndex.get(canonicalBookId(item.obra_id));
     const edition = book?.editions.find(entry => entry.id === item.edicao_id && (!item.isbn || entry.isbn === item.isbn));
     if (!topic || !edition) throw new Error("Indicação sem tema ou edição: " + item.tema_id + "/" + item.edicao_id);
     const { pagina, secao } = item.localizacao;

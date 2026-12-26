@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { books, topics, catalog, findEntries } from "../dist/data.mjs";
+import { bibliography, books, topics, catalog, findEntries } from "../dist/data.mjs";
 import { readingEvidence } from "../dist/catalogo/leituras.mjs";
-import { novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
+import { canonicalBookId, novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
 import cycle from "../dist/catalogo/ampliado/novembro/ciclo-1.mjs";
 import cycle2 from "../dist/catalogo/ampliado/novembro/ciclo-2.mjs";
 import marco1 from "../dist/catalogo/ampliado/novembro/marco-1.mjs";
@@ -15,10 +15,11 @@ assert.equal(new Set(cycle.amostra.map(x=>x.area_id)).size,19);
 assert.equal(topics.length,308,"Ciclo 1 não cria novos temas");
 assert.equal(catalog.length,19);
 // Reconstitui o recorte histórico antes das novas indicações do Ciclo 2 e do Marco 1.
+// As 2 obras do Ciclo 1 (Masson e Aury Lopes Jr.) foram reconciliadas nas fichas canônicas por ISBN.
 const laterBooks = new Set([...cycle2.obras_novas, ...marco1.obras_novas].map(book => book.id));
-const laterPairs = new Set([...cycle2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].map(item => novemberTopicId(item.tema_id) + "/" + item.obra_id));
+const laterPairs = new Set([...cycle2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].map(item => novemberTopicId(item.tema_id) + "/" + canonicalBookId(item.obra_id)));
 const hadBookInCycle = topic => Object.keys(topic.recommendations ?? {}).some(id => !laterPairs.has(topic.id + "/" + id));
-assert.equal(books.filter(book => !laterBooks.has(book.id)).length,snapshot.resumo.obras+2);
+assert.equal(books.filter(book => !laterBooks.has(book.id)).length,snapshot.resumo.obras);
 assert.equal(cycle.indicacoes_novas.length,3);
 assert.equal(cycle.obras_novas.length,2);
 const byId=new Map(topics.map(t=>[t.id,t]));
@@ -45,7 +46,7 @@ for(const item of cycle.amostra) {
     assert.ok(hasBook,id);
   }
   if(item.obra_id) {
-    const book=bookById.get(item.obra_id);
+    const book=bookById.get(canonicalBookId(item.obra_id));
     const edition=book?.editions.find(e=>e.id===item.edicao_id);
     assert.ok(book && edition,"Faltam obra ou edição: "+id+"/"+item.edicao_id);
     const evidence=readingEvidence(topic,book,edition);
@@ -58,6 +59,10 @@ for(const indication of cycle.indicacoes_novas) {
   assert.ok(indication.evidencia.url.startsWith("https://www.grupogen.com.br/"));
 }
 assert.equal(books.filter(b=>b.editions.some(e=>e.isbn==="9786551772153")).length,1,"Evitar duplicar a edição preexistente de Mendes/Cavalcante");
+assert.equal(books.filter(b=>b.editions.some(e=>e.isbn==="9786528500222")).length,1,"Evitar duplicar a edição preexistente de Masson");
+assert.equal(books.filter(b=>b.editions.some(e=>e.isbn==="9786551771668")).length,1,"Evitar duplicar a edição preexistente de Aury Lopes Jr.");
+assert.equal((await bibliography.book("masson-parte-geral-21ed-2026"))?.id,"masson-parte-geral","Compatibilidade do ID antigo de Masson");
+assert.equal((await bibliography.book("aury-lopes-processo-penal-23ed-2026"))?.id,"lopes-jr-processo-penal","Compatibilidade do ID antigo de Aury Lopes Jr.");
 assert.deepEqual(statuses,{sumario_editorial_confirmado_na_amostra:19,pendente_revalidacao_da_fonte:1,lacuna_preenchida_com_capitulo:3,permanece_sem_capitulo_confirmado:2});
 assert.equal(topics.filter(t=>!hadBookInCycle(t)).length,snapshot.resumo.temas_sem_livro_indicado-3);
 console.log("Ciclo 1: 25 temas/19 áreas, 20 registros prévios, 3 capítulos novos, 2 lacunas mantidas, 25 consultas naturais funcionais.");

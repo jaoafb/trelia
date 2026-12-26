@@ -2,7 +2,7 @@ import { createSearch, normalize } from "../busca.mjs";
 
 const isbns = edition => edition.isbns ?? (edition.isbn ? [edition.isbn] : []);
 
-export function createBibliography(courses, topics, coreBooks, coreSearch) {
+export function createBibliography(courses, topics, coreBooks, coreSearch, resolveBookId = id => id) {
   let pending;
 
   function load() {
@@ -63,7 +63,8 @@ export function createBibliography(courses, topics, coreBooks, coreSearch) {
   }
 
   async function book(id) {
-    return (await load()).byId.get(id);
+    const { byId } = await load();
+    return byId.get(resolveBookId(id)) ?? byId.get(id);
   }
 
   return { search, book };

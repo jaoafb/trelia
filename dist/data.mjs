@@ -12,7 +12,7 @@ import { additionalBooks, enrichTopics } from "./catalogo/editorial.mjs";
 import expandedCourses from "./catalogo/ampliado/curadoria/index.mjs";
 import { createBibliography } from "./catalogo/ampliado/carregar.mjs";
 import { applyCuratedBooks, applyCuratedTopics, curatedCatalog, promotedIds } from "./catalogo/ampliado/curadoria-lote.mjs";
-import { addNovemberBooks, addNovemberTopics } from "./catalogo/ampliado/curadoria-novembro.mjs?v=consolidacao-ciclo2-marco1";
+import { addNovemberBooks, addNovemberTopics, canonicalBookId } from "./catalogo/ampliado/curadoria-novembro.mjs?v=consolidacao-ciclo2-marco1";
 import economicRecords from "./catalogo/ampliado/bibliografia/economico.mjs";
 import urbanRecords from "./catalogo/ampliado/bibliografia/urbanistico.mjs";
 
@@ -36,6 +36,6 @@ export const topics = addNovemberTopics(addFreeReadings(curatedTopics), books);
 export const catalog = curatedCatalog(base, topics, books);
 export const courses = catalog.map(area => area.course);
 export const findEntries = createSearch(courses, topics, books);
-export const bibliography = createBibliography(courses, topics, books, findEntries);
-export { course };
+export const bibliography = createBibliography(courses, topics, books, findEntries, canonicalBookId);
+export { course, canonicalBookId };
 export { normalize } from "./catalogo/busca.mjs";

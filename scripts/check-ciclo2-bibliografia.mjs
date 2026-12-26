@@ -19,7 +19,7 @@ const laterPairs = new Set([...marco1.indicacoes_novas, ...marco1.indicacoes_adi
   .map(item => novemberTopicId(item.tema_id) + "/" + item.obra_id)
   .filter(pair => !cycle2Pairs.has(pair)));
 const hadBookInCycle2 = topic => Object.keys(topic.recommendations ?? {}).some(id => !laterPairs.has(topic.id + "/" + id));
-assert.equal(books.filter(book => !laterBooks.has(book.id)).length,snapshot.resumo.obras+first.obras_novas.length+cycle.obras_novas.length);
+assert.equal(books.filter(book => !laterBooks.has(book.id)).length,snapshot.resumo.obras+cycle.obras_novas.length);
 assert.equal(topics.filter(t=>!hadBookInCycle2(t)).length,snapshot.resumo.temas_sem_livro_indicado-first.indicacoes_novas.length-cycle.indicacoes_novas.length);
 const byId=new Map(topics.map(t=>[t.id,t])),byBook=new Map(books.map(b=>[b.id,b]));
 const missing=new Set(snapshot.fila_sem_indicacao_bibliografica_especifica.map(x=>x.id));
