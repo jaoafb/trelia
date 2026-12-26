@@ -1,8 +1,9 @@
+import { starterReading } from "./ui/orientacao-disciplina.mjs?v=consolidacao-ciclo2-marco1";
 import { bindSavedReadings, readingSaver, savedReadingsPage } from "./ui/minhas-leituras.mjs?v=ux-review";
-import { researchSection } from "./ui/pesquisas.mjs?v=ciclo1-bibliografia";
+import { researchSection } from "./ui/pesquisas.mjs?v=consolidacao-ciclo2-marco1";
 import { legislationSection } from "./ui/legislacao.mjs?v=card-alignment";
-import { editionAccess, bookAccess, accessBadge, accessLink, freeReadingSection } from "./ui/acesso.mjs?v=card-alignment";
-import { books, topics, catalog, courses, findEntries, bibliography } from "./data.mjs?v=ciclo1-bibliografia";
+import { editionAccess, bookAccess, accessBadge, accessLink, freeReadingSection } from "./ui/acesso.mjs?v=consolidacao-ciclo2-marco1";
+import { books, topics, catalog, courses, findEntries, bibliography, canonicalBookId } from "./data.mjs?v=consolidacao-ciclo2-marco1";
 import { h } from "./ui/html.mjs";
 import { bookCover } from "./ui/capa.mjs";
 import { orderedReadings, readingEvidence, defaultReadingEdition } from "./catalogo/leituras.mjs";
@@ -274,6 +275,7 @@ function coursePage(area) {
     <section class="page-heading"><h1>${h(area.course.title)}</h1><p>Explore os temas da disciplina ou escolha uma obra para consultar.</p>
       ${area.books.length ? '<button class="text-link discipline-shortcut" data-page-section="discipline-books">Ir à bibliografia</button>' : ""}
     </section>
+    ${starterReading(area.course.id, books, external)}
     <section class="discipline-section" aria-labelledby="discipline-topics">
       <div class="section-heading"><h2 id="discipline-topics">Temas cobertos</h2></div>
       ${topicGrid("livros", area.topics)}
@@ -376,7 +378,7 @@ async function render(moveFocus = true) {
     title = "Temas por disciplina";
   } else if (kind === "duvida" && topic && Object.keys(topic.recommendations).length) {
     const related = orderedReadings(topic, books);
-    const selectedBook = related.find(item => item.id === params.get("obra")) ?? related[0];
+    const selectedBook = related.find(item => item.id === canonicalBookId(params.get("obra"))) ?? related[0];
     const selectedEdition = selectedBook.editions.find(item => item.id === params.get("edicao"))
       ?? defaultReadingEdition(topic, selectedBook);
     root.innerHTML = topicGuide(topic, selectedBook, selectedEdition, save);
@@ -388,7 +390,7 @@ async function render(moveFocus = true) {
       history.replaceState(null, "", guideLink(topic, selectedBook, edition));
     });
   } else if ((kind === "livros" || kind === "duvida") && topic) {
-    root.innerHTML = topicBooks(topic, params.get("q"), params.get("obra"), save);
+    root.innerHTML = topicBooks(topic, params.get("q"), canonicalBookId(params.get("obra")), save);
     title = (Object.keys(topic.recommendations).length ? "Livros sobre " : "Leituras sobre ") + topic.readingTitle;
     root.querySelectorAll("[data-reading-book]").forEach(select => select.addEventListener("change", () => {
       const book = books.find(item => item.id === select.dataset.readingBook);
@@ -401,7 +403,7 @@ async function render(moveFocus = true) {
     let failed = false;
     const book = await bibliography.book(id).catch(() => {
       failed = true;
-      return books.find(item => item.id === id);
+      return books.find(item => item.id === canonicalBookId(id));
     });
     if (location.hash !== hash) return;
     title = book?.title ?? (failed ? "Catálogo indisponível" : "Obra não encontrada");
