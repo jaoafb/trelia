@@ -1,7 +1,8 @@
+import marco1 from "./novembro/marco-1.mjs?v=consolidacao-ciclo2-marco1";
 import third from "./novembro/expansao-iii.mjs";
 import consolidation from "./novembro/consolidacao-i.mjs";
 import ciclo1 from "./novembro/ciclo-1.mjs";
-import ciclo2 from "./novembro/ciclo-2.mjs";
+import ciclo2 from "./novembro/ciclo-2.mjs?v=consolidacao-ciclo2-marco1";
 import checked from "./novembro/verificacao-complementar.mjs";
 const validUrls = new Map(checked.fontes_oficiais.map(item => [item.id, item.url_conferida]));
 import expansion from "./novembro/expansao.mjs";
@@ -39,12 +40,14 @@ const thirdBookId = id => id === "tartuce-neves-manual-consumidor-2026" ? "tartu
 
 export function addNovemberBooks(books) {
   const entries = new Map(addExpansionBooks(books).map(book => [book.id, book]));
-  for (const item of ciclo1.obras_novas) {
-    if (entries.has(item.id)) throw new Error("Obra duplicada no Ciclo 1: " + item.id);
+  for (const item of [...ciclo1.obras_novas, ...marco1.obras_novas]) {
+    if (entries.has(item.id)) throw new Error("Obra duplicada na consolidação: " + item.id);
     entries.set(item.id, item);
   }
   for (const item of ciclo2.obras_novas) {
-    if (entries.has(item.id) || [...entries.values()].some(book => book.editions.some(ed => ed.isbn === item.editions[0].isbn))) throw new Error("Obra ou ISBN duplicado no Ciclo 2: " + item.id);
+    if (entries.has(item.id) || [...entries.values()].some(book => book.editions.some(ed => ed.isbn === item.editions[0].isbn))) {
+      throw new Error("Obra ou ISBN duplicado no Ciclo 2: " + item.id);
+    }
     entries.set(item.id, item);
   }
   for (const item of checked.livros_novos) {
@@ -65,6 +68,13 @@ export function addNovemberBooks(books) {
       id, title: item.titulo, author: item.autores.join("; "), area: item.area_id,
       ...existing, editions: [...(existing?.editions ?? []), edition],
     });
+  }
+  for (const { obra_id, edicao } of marco1.edicoes_adicionais) {
+    const book = entries.get(obra_id);
+    if (!book || book.editions.some(edition => edition.id === edicao.id || edition.isbn === edicao.isbn)) {
+      throw new Error("Edição adicional inválida: " + obra_id + "/" + edicao.id);
+    }
+    entries.set(obra_id, { ...book, editions: [...book.editions, edicao] });
   }
   return [...entries.values()];
 }
@@ -118,7 +128,7 @@ export function addNovemberTopics(topics, books) {
       refs: { ...previous?.refs },
     });
   }
-  for (const item of [...expansion.indicacoes_de_livro, ...thirdIndications, ...consolidation.indicacoes, ...checked.indicacoes_bibliograficas, ...ciclo1.indicacoes_novas, ...ciclo2.indicacoes_novas]) {
+  for (const item of [...expansion.indicacoes_de_livro, ...thirdIndications, ...consolidation.indicacoes, ...checked.indicacoes_bibliograficas, ...ciclo1.indicacoes_novas, ...ciclo2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]) {
     const topic = entries.get(novemberTopicId(item.tema_id));
     const book = bookIndex.get(item.obra_id);
     const edition = book?.editions.find(entry => entry.id === item.edicao_id && (!item.isbn || entry.isbn === item.isbn));
@@ -137,11 +147,23 @@ export function addNovemberTopics(topics, books) {
       && ref.where?.startsWith(previousRef.where + ",");
     if (ref.where && (!previousRef || extendsSameReference)) topic.refs[edition.id] = ref;
     const previous = topic.recommendations[book.id];
+    const previousEditionRef = previous?.coverageByEdition?.[edition.id];
+    const keepEditionRef = !previousEditionRef || (previousEditionRef.url === ref.url && ref.where?.startsWith(previousEditionRef.where + ","));
     topic.recommendations[book.id] = {
       reason: item.por_que_ler.replace(/, que começa na p\. \d+ desta edição(?=\.)/u, ""),
       coverage: { url: item.evidencia.url, action: ref.action },
-      ...previous, coverageByEdition: { ...previous?.coverageByEdition, [edition.id]: ref },
+      ...previous,
+      coverageByEdition: {
+        ...previous?.coverageByEdition,
+        ...(keepEditionRef ? { [edition.id]: ref } : {}),
+      },
     };
+  }
+  for (const item of marco1.revisoes) {
+    const topic = entries.get(item.tema_id);
+    if (!topic) throw new Error("Tema de revisão ausente: " + item.tema_id);
+    const sources = topic.sources.filter(source => source.url !== item.fonte.url || source.note !== item.fonte.note);
+    entries.set(topic.id, { ...topic, answer: item.resposta, editorialPending: false, sources: [...sources, item.fonte] });
   }
   // Consultas reais do piloto passam a ser expressões de descoberta, sem duplicar fichas.
   for (const item of ciclo1.amostra) {

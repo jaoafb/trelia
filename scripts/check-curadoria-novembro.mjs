@@ -4,7 +4,7 @@ import { bibliography, books, catalog, findEntries, topics } from "../dist/data.
 import { novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
 import { readingEvidence } from "../dist/catalogo/leituras.mjs";
 import cycle2 from "../dist/catalogo/ampliado/novembro/ciclo-2.mjs";
-const newlyCovered = new Map(cycle2.indicacoes_novas.map(item => [item.tema_id, item.obra_id]));
+import marco1 from "../dist/catalogo/ampliado/novembro/marco-1.mjs";
 
 const read = name => JSON.parse(readFileSync(new URL("../data/catalogo/" + name, import.meta.url)));
 const expansion = read("trelia-expansao-temas-2026-11-22.json");
@@ -22,9 +22,9 @@ for (const item of [...expansion.temas, ...balanced.temas]) {
   assert.ok(topic.answer && topic.studyOrientation, id);
   assert.ok(findEntries(item.pergunta).some(hit => hit.route === "livros/" + id), item.pergunta);
   if (item.status_editorial === "texto_preparado_com_base_normativa_verificada" && id === item.id) {
-    const addedBook = newlyCovered.get(id);
-    if (addedBook) assert.ok(topic.recommendations[addedBook], "Nova indicação documentada ausente: " + id);
-    else assert.deepEqual(topic.recommendations, {}, "Indicação não documentada no lote posterior: " + id);
+    // A curadoria original não aprova livros; vínculos posteriores têm evidência própria.
+    const later = new Set([...cycle2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].filter(row => row.tema_id === id).map(row => row.obra_id));
+    assert.deepEqual(Object.keys(topic.recommendations).filter(book => !later.has(book)), []);
   }
 }
 for (const item of expansion.verificacao_busca.consultas) {

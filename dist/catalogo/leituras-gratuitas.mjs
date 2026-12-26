@@ -1,5 +1,5 @@
-import materials from "./gratuitas/materiais.mjs";
-import indications from "./gratuitas/indicacoes.mjs";
+import materials from "./gratuitas/materiais.mjs?v=consolidacao-ciclo2-marco1";
+import indications from "./gratuitas/indicacoes.mjs?v=consolidacao-ciclo2-marco1";
 import editorial from "./gratuitas/temas.mjs";
 import { normalize } from "./busca.mjs";
 
