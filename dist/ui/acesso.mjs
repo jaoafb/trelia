@@ -1,5 +1,5 @@
 import { h } from "./html.mjs";
-import { materialType } from "../catalogo/leituras-gratuitas.mjs?v=consolidacao-ciclo2-marco1";
+import { materialType } from "../catalogo/leituras-gratuitas.mjs?v=ciclo3-bibliografia";
 
 // Temporary replacement paths while the Cade CDN serves its maintenance page.
 const filesInMaintenance = new Set([

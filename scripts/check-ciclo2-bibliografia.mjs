@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { books, topics, catalog, findEntries } from "../dist/data.mjs";
 import { readingEvidence } from "../dist/catalogo/leituras.mjs";
 import cycle from "../dist/catalogo/ampliado/novembro/ciclo-2.mjs";
+import cycle3 from "../dist/catalogo/ampliado/novembro/ciclo-3.mjs";
 import marco1 from "../dist/catalogo/ampliado/novembro/marco-1.mjs";
 import { novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
 const original=JSON.parse(readFileSync(new URL("../data/catalogo/trelia-ciclo2-bibliografia-2026-11-25.json",import.meta.url)));
@@ -14,8 +15,8 @@ assert.equal(cycle.indicacoes_novas.length,17);assert.equal(cycle.obras_novas.le
 assert.equal(topics.length,308);assert.equal(catalog.length,19);
 // Reconstitui o recorte histórico do Ciclo 2 antes dos acréscimos do Marco 1.
 const cycle2Pairs = new Set(cycle.indicacoes_novas.map(item => novemberTopicId(item.tema_id) + "/" + item.obra_id));
-const laterBooks = new Set(marco1.obras_novas.map(book => book.id));
-const laterPairs = new Set([...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]
+const laterBooks = new Set([...cycle3.obras_novas, ...marco1.obras_novas].map(book => book.id));
+const laterPairs = new Set([...cycle3.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]
   .map(item => novemberTopicId(item.tema_id) + "/" + item.obra_id)
   .filter(pair => !cycle2Pairs.has(pair)));
 const hadBookInCycle2 = topic => Object.keys(topic.recommendations ?? {}).some(id => !laterPairs.has(topic.id + "/" + id));

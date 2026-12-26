@@ -4,6 +4,7 @@ import { bibliography, books, catalog, findEntries, topics } from "../dist/data.
 import { novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
 import { readingEvidence } from "../dist/catalogo/leituras.mjs";
 import cycle2 from "../dist/catalogo/ampliado/novembro/ciclo-2.mjs";
+import cycle3 from "../dist/catalogo/ampliado/novembro/ciclo-3.mjs";
 import marco1 from "../dist/catalogo/ampliado/novembro/marco-1.mjs";
 
 const read = name => JSON.parse(readFileSync(new URL("../data/catalogo/" + name, import.meta.url)));
@@ -23,7 +24,7 @@ for (const item of [...expansion.temas, ...balanced.temas]) {
   assert.ok(findEntries(item.pergunta).some(hit => hit.route === "livros/" + id), item.pergunta);
   if (item.status_editorial === "texto_preparado_com_base_normativa_verificada" && id === item.id) {
     // A curadoria original não aprova livros; vínculos posteriores têm evidência própria.
-    const later = new Set([...cycle2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].filter(row => row.tema_id === id).map(row => row.obra_id));
+    const later = new Set([...cycle2.indicacoes_novas, ...cycle3.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].filter(row => row.tema_id === id).map(row => row.obra_id));
     assert.deepEqual(Object.keys(topic.recommendations).filter(book => !later.has(book)), []);
   }
 }

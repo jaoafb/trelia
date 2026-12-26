@@ -5,6 +5,7 @@ import { readingEvidence } from "../dist/catalogo/leituras.mjs";
 import { canonicalBookId, novemberTopicId } from "../dist/catalogo/ampliado/curadoria-novembro.mjs";
 import cycle from "../dist/catalogo/ampliado/novembro/ciclo-1.mjs";
 import cycle2 from "../dist/catalogo/ampliado/novembro/ciclo-2.mjs";
+import cycle3 from "../dist/catalogo/ampliado/novembro/ciclo-3.mjs";
 import marco1 from "../dist/catalogo/ampliado/novembro/marco-1.mjs";
 const original = JSON.parse(readFileSync(new URL("../data/catalogo/trelia-ciclo1-qualidade-bibliografica-2026-11-25.json", import.meta.url)));
 const snapshot = JSON.parse(readFileSync(new URL("../data/catalogo/auditoria-snapshot-2026-11-24.json", import.meta.url)));
@@ -16,8 +17,8 @@ assert.equal(topics.length,308,"Ciclo 1 não cria novos temas");
 assert.equal(catalog.length,19);
 // Reconstitui o recorte histórico antes das novas indicações do Ciclo 2 e do Marco 1.
 // As 2 obras do Ciclo 1 (Masson e Aury Lopes Jr.) foram reconciliadas nas fichas canônicas por ISBN.
-const laterBooks = new Set([...cycle2.obras_novas, ...marco1.obras_novas].map(book => book.id));
-const laterPairs = new Set([...cycle2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].map(item => novemberTopicId(item.tema_id) + "/" + canonicalBookId(item.obra_id)));
+const laterBooks = new Set([...cycle2.obras_novas, ...cycle3.obras_novas, ...marco1.obras_novas].map(book => book.id));
+const laterPairs = new Set([...cycle2.indicacoes_novas, ...cycle3.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais].map(item => novemberTopicId(item.tema_id) + "/" + canonicalBookId(item.obra_id)));
 const hadBookInCycle = topic => Object.keys(topic.recommendations ?? {}).some(id => !laterPairs.has(topic.id + "/" + id));
 assert.equal(books.filter(book => !laterBooks.has(book.id)).length,snapshot.resumo.obras);
 assert.equal(cycle.indicacoes_novas.length,3);
