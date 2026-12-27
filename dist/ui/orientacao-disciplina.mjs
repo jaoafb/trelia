@@ -1,4 +1,4 @@
-import marco1 from "../catalogo/ampliado/novembro/marco-1.mjs?v=consolidacao-ciclo2-marco1";
+import marco1 from "../catalogo/ampliado/novembro/marco-1.mjs?v=ciclo3-bibliografia";
 import { h } from "./html.mjs";
 
 const byArea = new Map(marco1.orientacoes.map(item => [item.area, item]));

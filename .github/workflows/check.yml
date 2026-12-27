@@ -58,3 +58,6 @@ jobs:
 
       - name: Verificar Ciclo 2 bibliografico
         run: node scripts/check-ciclo2-bibliografia.mjs
+
+      - name: Verificar Ciclo 3 bibliografico
+        run: node scripts/check-ciclo3-bibliografia.mjs

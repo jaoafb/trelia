@@ -1,8 +1,9 @@
-import marco1 from "./novembro/marco-1.mjs?v=consolidacao-ciclo2-marco1";
+import marco1 from "./novembro/marco-1.mjs?v=ciclo3-bibliografia";
 import third from "./novembro/expansao-iii.mjs";
 import consolidation from "./novembro/consolidacao-i.mjs";
 import ciclo1 from "./novembro/ciclo-1.mjs";
-import ciclo2 from "./novembro/ciclo-2.mjs?v=consolidacao-ciclo2-marco1";
+import ciclo2 from "./novembro/ciclo-2.mjs?v=ciclo3-bibliografia";
+import ciclo3 from "./novembro/ciclo-3.mjs?v=ciclo3-bibliografia";
 import checked from "./novembro/verificacao-complementar.mjs";
 const validUrls = new Map(checked.fontes_oficiais.map(item => [item.id, item.url_conferida]));
 import expansion from "./novembro/expansao.mjs";
@@ -90,6 +91,12 @@ export function addNovemberBooks(books) {
     }
     entries.set(item.id, item);
   }
+  for (const item of ciclo3.obras_novas) {
+    if (entries.has(item.id) || hasIsbnConflict(item.id, item)) {
+      throw new Error("Obra ou ISBN duplicado no Ciclo 3: " + item.id);
+    }
+    entries.set(item.id, item);
+  }
   for (const item of checked.livros_novos) {
     if (entries.has(item.id)) throw new Error("Obra verificada duplicada: " + item.id);
     entries.set(item.id, item);
@@ -168,7 +175,7 @@ export function addNovemberTopics(topics, books) {
       refs: { ...previous?.refs },
     });
   }
-  for (const item of [...expansion.indicacoes_de_livro, ...thirdIndications, ...consolidation.indicacoes, ...checked.indicacoes_bibliograficas, ...ciclo1.indicacoes_novas, ...ciclo2.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]) {
+  for (const item of [...expansion.indicacoes_de_livro, ...thirdIndications, ...consolidation.indicacoes, ...checked.indicacoes_bibliograficas, ...ciclo1.indicacoes_novas, ...ciclo2.indicacoes_novas, ...ciclo3.indicacoes_novas, ...marco1.indicacoes_novas, ...marco1.indicacoes_adicionais]) {
     const topic = entries.get(novemberTopicId(item.tema_id));
     const book = bookIndex.get(canonicalBookId(item.obra_id));
     const edition = book?.editions.find(entry => entry.id === item.edicao_id && (!item.isbn || entry.isbn === item.isbn));
@@ -212,6 +219,14 @@ export function addNovemberTopics(topics, books) {
     if (!previous) throw new Error("Tema de piloto ausente: " + id);
     entries.set(id, {
       ...previous, aliases: unique([...(previous.aliases ?? []), item.consulta]),
+    });
+  }
+  for (const item of ciclo3.termos_busca_adicionais ?? []) {
+    const id = novemberTopicId(item.tema_id);
+    const previous = entries.get(id);
+    if (!previous) throw new Error("Tema de termos adicionais ausente: " + id);
+    entries.set(id, {
+      ...previous, aliases: unique([...(previous.aliases ?? []), ...item.termos_busca]),
     });
   }
   for (const pair of editorialRelations.pares) {

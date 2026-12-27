@@ -136,3 +136,10 @@ Executar `python scripts/gerar_curadoria_novembro.py` e `node scripts/check-cicl
 O lote `trelia-ciclo2-bibliografia-2026-11-25.json` registra **25 temas sem indicação** em cinco áreas, com **17 vínculos aprovados** por sumários das edições de 2026 e **8 pendências preservadas**. O catálogo reutiliza três obras já existentes e acrescenta só duas novas. A autoria de `renzetti` foi corrigida para Renato Saraiva e Rogério Renzetti a partir da ficha e sumário da edição indicada. Não são criados temas nem novas interfaces. A página informada corresponde à paginação do livro mostrada no sumário, não ao número da página visual do PDF.
 
 O módulo `novembro/ciclo-2.mjs` é gerado por `python scripts/gerar_curadoria_novembro.py`. O teste `node scripts/check-ciclo2-bibliografia.mjs` preserva os campos verificáveis, as buscas e os casos não comprovados.
+
+
+### Ciclo 3 — Resolução das 35 lacunas bibliográficas (26/12/2026)
+
+O lote `trelia-ciclo3-bibliografia-2026-12-26.json` examina os **35 temas sem indicação bibliográfica** restantes na `main` consolidada pós-PR #24 e resolve **35/35 lacunas** com **39 vínculos comprovados** nos sumários oficiais das editoras (Juspodivm e Grupo GEN). Foram reutilizadas **14 obras já cadastradas** (29 temas) e cadastradas **5 obras novas** com ISBN único para os 6 temas restantes. O relatório completo está em [docs/CICLO3_LACUNAS_BIBLIOGRAFICAS_2026-12-26.md](../../docs/CICLO3_LACUNAS_BIBLIOGRAFICAS_2026-12-26.md).
+
+O módulo `novembro/ciclo-3.mjs` é gerado por `python scripts/gerar_curadoria_novembro.py` e verificado por `node scripts/check-ciclo3-bibliografia.mjs`.

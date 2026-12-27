@@ -1,9 +1,9 @@
-import { starterReading } from "./ui/orientacao-disciplina.mjs?v=consolidacao-ciclo2-marco1";
+import { starterReading } from "./ui/orientacao-disciplina.mjs?v=ciclo3-bibliografia";
 import { bindSavedReadings, readingSaver, savedReadingsPage } from "./ui/minhas-leituras.mjs?v=ux-review";
-import { researchSection } from "./ui/pesquisas.mjs?v=consolidacao-ciclo2-marco1";
+import { researchSection } from "./ui/pesquisas.mjs?v=ciclo3-bibliografia";
 import { legislationSection } from "./ui/legislacao.mjs?v=card-alignment";
-import { editionAccess, bookAccess, accessBadge, accessLink, freeReadingSection } from "./ui/acesso.mjs?v=consolidacao-ciclo2-marco1";
-import { books, topics, catalog, courses, findEntries, bibliography, canonicalBookId } from "./data.mjs?v=consolidacao-ciclo2-marco1";
+import { editionAccess, bookAccess, accessBadge, accessLink, freeReadingSection } from "./ui/acesso.mjs?v=ciclo3-bibliografia";
+import { books, topics, catalog, courses, findEntries, bibliography, canonicalBookId } from "./data.mjs?v=ciclo3-bibliografia";
 import { h } from "./ui/html.mjs";
 import { bookCover } from "./ui/capa.mjs";
 import { orderedReadings, readingEvidence, defaultReadingEdition } from "./catalogo/leituras.mjs";
