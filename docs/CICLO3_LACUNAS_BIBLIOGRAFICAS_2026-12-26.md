@@ -86,6 +86,24 @@ A partir da `main` consolidada pós-PR #24 (`2d1c701e6672a44f8a23f47fc6902731046
 | Propriedade Intelectual | `coautoria-obras-intelectuais` | `bittar-direito-autor-2019` *(nova)* | `9788530985585` | Capítulo VI, item 42 — A obra em coautoria e suas diferentes modalidades | 60 | [GEN](https://sumarios.grupogen.com.br/jur/FOR/9788530985585_SUM.pdf) |
 | Propriedade Intelectual | `dominio-publico-direitos-autorais` | `bittar-direito-autor-2019` *(nova)* | `9788530985585` | Capítulo XI, itens 116 a 119 — A limitação temporal dos direitos patrimoniais e o ingresso da obra no domínio público | 131 | [GEN](https://sumarios.grupogen.com.br/jur/FOR/9788530985585_SUM.pdf) |
 
+## Verificação de busca e sinônimos adicionados
+
+Em revisão pré-merge, foram recuperadas integralmente as **5 consultas naturais originais** que inicialmente retornaram vazio na busca do catálogo (`dist/catalogo/busca.mjs` foi preservado intacto):
+
+| Tema (`tema_id`) | Consulta original | Causa raiz (casamento exato de tokens sem flexão) | Sinônimos incorporados (`termos_busca_adicionais`) | Posição após ajuste |
+|---|---|---|---|---|
+| `recurso-administrativo-inss` | `"recurso administrativo INSS"` | Aliases tinham apenas o plural `"recursos administrativos"` / `"administrativamente"` | `"recurso administrativo no INSS"`, `"recurso administrativo contra decisão do INSS"` | **#1/1** geral (`#1/1` tema) |
+| `refugio-protecao-internacional` | `"refúgio refugiado proteção"` | Nenhum alias continha `"proteção"` | `"proteção internacional e refúgio"`, `"proteção de refugiados"` | **#1/1** geral (`#1/1` tema) |
+| `superendividamento-consumidor` | `"superendividamento consumidor"` | Aliases continham apenas o plural `"consumidores"` | `"superendividamento do consumidor"`, `"tratamento do superendividamento do consumidor"` | **#1/1** geral (`#1/1` tema) |
+| `execucao-alimentos-prisao-civil` | `"execução alimentos prisão civil"` | Aliases usavam apenas `"cumprimento de sentença"`, sem `"execução"` | `"execução de alimentos e prisão civil"`, `"execução de prestação alimentícia"` | **#1/1** geral (`#1/1` tema) |
+| `dominio-publico-direitos-autorais` | `"domínio público direitos autorais"` | Aliases usavam `"direitos patrimoniais"`, sem `"direitos autorais"` | `"domínio público nos direitos autorais"`, `"domínio público e direito autoral"` | **#1/1** geral (`#1/1` tema) |
+
+Além das 5 consultas recuperadas, dois ajustes pontuais de relevância foram adicionados sem alterar o algoritmo de busca:
+- `legitima-defesa-putativa`: `"legítima defesa putativa"`, `"descriminante putativa"` — subiu de `#3/3` para **#1/1** geral.
+- `tratados-direitos-humanos-hierarquia`: `"hierarquia dos tratados de direitos humanos"` — permaneceu **#1/1** entre temas (`#4/4` geral, atrás apenas de 3 fichas de livros RVBI sobre o mesmo assunto).
+
+**Resultado consolidado das 35 consultas naturais originais:** **35/35** retornam o tema esperado em **#1 entre temas (`livros/`)** e **32/35** em **#1 geral**. As 3 exceções no ranking geral (`divida-publica-operacoes-credito` `#2/2`, `proposta-mediacao-empresarial` `#2/3` e `tratados-direitos-humanos-hierarquia` `#4/4`) ocorrem porque fichas de livros (`livro/...`) cujo título contém os termos da consulta aparecem antes do tema.
+
 ## Observações editoriais para ciclos futuros
 
 - **Edições mais recentes das 5 obras novas:** `bellote-gomes-empresarial-2022` (2022), `jose-jairo-gomes-eleitoral-2023` (2023), `castro-lazzari-previdenciario-2023` (2023), `frazao-carvalho-milanez-dados-2022` (2022) e `bittar-direito-autor-2019` (2019) foram registradas nas edições com sumário oficial PDF publicamente verificável. Quando sumários oficiais de edições posteriores forem disponibilizados, as referências de página poderão ser atualizadas sem perda do histórico.

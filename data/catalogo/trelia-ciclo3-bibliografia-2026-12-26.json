@@ -1259,5 +1259,55 @@
       },
       "por_que_ler": "A sequência de itens examina a limitação temporal dos direitos patrimoniais (p. 131), os prazos de proteção legal (p. 131), o ingresso no domínio público (p. 132) e a utilização da obra nessa fase (p. 132)."
     }
+  ],
+  "termos_busca_adicionais": [
+    {
+      "tema_id": "recurso-administrativo-inss",
+      "termos_busca": [
+        "recurso administrativo no INSS",
+        "recurso administrativo contra decisão do INSS"
+      ]
+    },
+    {
+      "tema_id": "refugio-protecao-internacional",
+      "termos_busca": [
+        "proteção internacional e refúgio",
+        "proteção de refugiados"
+      ]
+    },
+    {
+      "tema_id": "superendividamento-consumidor",
+      "termos_busca": [
+        "superendividamento do consumidor",
+        "tratamento do superendividamento do consumidor"
+      ]
+    },
+    {
+      "tema_id": "execucao-alimentos-prisao-civil",
+      "termos_busca": [
+        "execução de alimentos e prisão civil",
+        "execução de prestação alimentícia"
+      ]
+    },
+    {
+      "tema_id": "dominio-publico-direitos-autorais",
+      "termos_busca": [
+        "domínio público nos direitos autorais",
+        "domínio público e direito autoral"
+      ]
+    },
+    {
+      "tema_id": "legitima-defesa-putativa",
+      "termos_busca": [
+        "legítima defesa putativa",
+        "descriminante putativa"
+      ]
+    },
+    {
+      "tema_id": "tratados-direitos-humanos-hierarquia",
+      "termos_busca": [
+        "hierarquia dos tratados de direitos humanos"
+      ]
+    }
   ]
 }

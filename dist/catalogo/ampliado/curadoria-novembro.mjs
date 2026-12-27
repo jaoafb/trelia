@@ -221,6 +221,14 @@ export function addNovemberTopics(topics, books) {
       ...previous, aliases: unique([...(previous.aliases ?? []), item.consulta]),
     });
   }
+  for (const item of ciclo3.termos_busca_adicionais ?? []) {
+    const id = novemberTopicId(item.tema_id);
+    const previous = entries.get(id);
+    if (!previous) throw new Error("Tema de termos adicionais ausente: " + id);
+    entries.set(id, {
+      ...previous, aliases: unique([...(previous.aliases ?? []), ...item.termos_busca]),
+    });
+  }
   for (const pair of editorialRelations.pares) {
     const a = novemberTopicId(pair.tema_a);
     const b = novemberTopicId(pair.tema_b);
